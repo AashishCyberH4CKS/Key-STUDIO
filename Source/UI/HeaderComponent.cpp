@@ -1,11 +1,15 @@
 #include "HeaderComponent.h"
 #include "KeyStudioLookAndFeel.h"
+#include "BinaryData.h"
 
 namespace KeyStudio
 {
 
 HeaderComponent::HeaderComponent()
 {
+    logoImage_ = juce::ImageCache::getFromMemory(
+        BinaryData::keystudio_icon_png, BinaryData::keystudio_icon_pngSize);
+
     settingsButton_.setColour(juce::TextButton::buttonColourId, Theme::bgElevated);
     settingsButton_.setMouseCursor(juce::MouseCursor::PointingHandCursor);
     settingsButton_.setTooltip("Configure audio driver, sample rate, bit depth, and MIDI verification");
@@ -28,27 +32,20 @@ void HeaderComponent::paint(juce::Graphics& g)
     g.setColour(Theme::borderSubtle);
     g.drawHorizontalLine(getHeight() - 1, 0.0f, bounds.getWidth());
 
-    // Musical keyboard + waveform emblem
-    auto logoRect = juce::Rectangle<float>(16.0f, 12.0f, 38.0f, 38.0f);
-    juce::ColourGradient grad(Theme::accentViolet, logoRect.getTopLeft(),
-                              Theme::accentCyan, logoRect.getBottomRight(), false);
-    g.setGradientFill(grad);
-    g.fillRoundedRectangle(logoRect, 10.0f);
-    g.setColour(juce::Colours::white.withAlpha(0.18f));
-    g.drawRoundedRectangle(logoRect, 10.0f, 1.0f);
+    // Custom KeyStudio logo emblem
+    auto logoRect = juce::Rectangle<float>(16.0f, 10.0f, 42.0f, 42.0f);
+    if (logoImage_.isValid())
+    {
+        g.saveState();
+        juce::Path clip;
+        clip.addRoundedRectangle(logoRect, 9.0f);
+        g.reduceClipRegion(clip);
+        g.drawImage(logoImage_, logoRect, juce::RectanglePlacement::centred);
+        g.restoreState();
 
-    g.setColour(juce::Colours::white.withAlpha(0.95f));
-    const float kx = logoRect.getX() + 7.0f;
-    const float ky = logoRect.getY() + 21.0f;
-    for (int i = 0; i < 4; ++i)
-        g.fillRoundedRectangle(kx + static_cast<float>(i) * 6.5f, ky, 4.5f, 10.0f, 1.2f);
-
-    const float wx = logoRect.getX() + 8.0f;
-    const float wy = logoRect.getY() + 14.0f;
-    const float heights[4] = { 6.0f, 11.0f, 5.0f, 9.0f };
-    for (int i = 0; i < 4; ++i)
-        g.fillRoundedRectangle(wx + static_cast<float>(i) * 6.2f, wy - heights[i] * 0.5f,
-                               3.2f, heights[i], 1.5f);
+        g.setColour(Theme::accentViolet.withAlpha(0.55f));
+        g.drawRoundedRectangle(logoRect, 9.0f, 1.0f);
+    }
 
     // Brand Title & Subtitle
     g.setColour(Theme::textPrimary);

@@ -99,6 +99,14 @@ juce_add_gui_app(KeyStudio
     COMPANY_NAME "KeyStudio Audio"
     BUNDLE_ID "com.keystudio.recorder"
     VERSION 1.0.0
+    ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/Resources/Icons/keystudio_icon.png"
+    ICON_SMALL "${CMAKE_CURRENT_SOURCE_DIR}/Resources/Icons/keystudio_icon.png"
+)
+
+juce_add_binary_data(KeyStudioAssets
+    SOURCES
+        Resources/Icons/keystudio_logo.jpg
+        Resources/Icons/keystudio_icon.png
 )
 
 target_sources(KeyStudio
@@ -125,6 +133,7 @@ target_sources(KeyStudio
 target_link_libraries(KeyStudio
     PRIVATE
         KeyStudioCore
+        KeyStudioAssets
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags

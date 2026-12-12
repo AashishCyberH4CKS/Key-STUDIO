@@ -22,6 +22,7 @@ public:
 
 private:
     juce::TextButton settingsButton_ { "Settings" };
+    juce::Image logoImage_;
     juce::String statusLabelText_ { "DISCONNECTED" };
     juce::String formatBadgeText_ { "44.1 kHz  •  STEREO" };
     juce::Colour statusColour_ { 0xFFEF4444 };

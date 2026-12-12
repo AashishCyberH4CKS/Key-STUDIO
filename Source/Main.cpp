@@ -1,5 +1,6 @@
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "MainComponent.h"
+#include "BinaryData.h"
 
 namespace KeyStudio
 {
@@ -57,6 +58,8 @@ public:
                              DocumentWindow::allButtons)
         {
             setUsingNativeTitleBar(true);
+            setIcon(juce::ImageCache::getFromMemory(
+                BinaryData::keystudio_icon_png, BinaryData::keystudio_icon_pngSize));
             mainComponent_ = new MainComponent();
             setContentOwned(mainComponent_, true);
             setResizable(true, true);
