@@ -1,0 +1,14 @@
+KEYSTUDIO - THIRD-PARTY LICENSES AND ATTRIBUTIONS
+==================================================
+
+1. JUCE Framework (v7.0.12)
+   - Website: https://juce.com / https://github.com/juce-framework/JUCE
+   - License: GPLv3 / JUCE Commercial License
+
+2. LAME MP3 Encoder (v3.100) - libmp3lame.dll
+   - Website: https://lame.sourceforge.io/
+   - License: GNU Lesser General Public License (LGPL v2.0 or later)
+   - Note: libmp3lame is dynamically linked as a separate shared library
+     (libmp3lame.dll) alongside KeyStudio.exe in accordance with LGPL v2.
+     The unmodified LAME 3.100 source is located in ThirdParty/lame/ and
+     built via cmake/BuildLame.cmake.

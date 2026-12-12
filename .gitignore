@@ -1,0 +1,21 @@
+# Build outputs & packaged binaries
+build/
+dist/
+*.exe
+*.dll
+*.lib
+*.pdb
+*.obj
+*.ilk
+
+# Third-party dependencies (fetched via scripts/setup.ps1)
+ThirdParty/
+
+# IDE & OS files
+.vs/
+.vscode/
+*.user
+*.suo
+CMakeUserPresets.json
+.DS_Store
+Thumbs.db
