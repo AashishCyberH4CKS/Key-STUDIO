@@ -109,6 +109,31 @@ public:
             expectEquals(recorder.getTotalSamplesRecorded(), targetSamples);
         }
 
+        beginTest("Restart recording discards previous take and starts fresh from 0");
+        {
+            AudioRecorder recorder;
+            constexpr double sr = 44100.0;
+            constexpr int block = 512;
+            std::vector<float> left(block, 0.3f);
+            std::vector<float> right(block, -0.3f);
+
+            expect(recorder.startRecording(tempDir, sr));
+            for (int i = 0; i < 6; ++i)
+                recorder.processAudioInput(left.data(), right.data(), block);
+            expect(recorder.stopRecording());
+            const auto firstTakeFile = recorder.getSessionFile();
+
+            // Restart after stop: old take file must be deleted and new take starts at 0
+            expect(recorder.restartRecording(tempDir, sr));
+            expect(recorder.isRecording());
+            expect(!firstTakeFile.existsAsFile() || firstTakeFile == recorder.getSessionFile());
+
+            for (int i = 0; i < 4; ++i)
+                recorder.processAudioInput(left.data(), right.data(), block);
+            expect(recorder.stopRecording());
+            expectEquals(recorder.getTotalSamplesRecorded(), juce::int64(4 * block));
+        }
+
         tempDir.deleteRecursively();
     }
 };

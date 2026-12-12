@@ -41,11 +41,10 @@ void TransportButton::paintButton(juce::Graphics& g,
     const auto fg = enabled ? juce::Colours::white : Theme::textMuted;
     g.setColour(fg);
 
-    // Measure text + icon centered together
     const juce::Font font(12.5f, juce::Font::bold);
     g.setFont(font);
     const float textW = font.getStringWidthFloat(getButtonText());
-    const float iconSize = 11.0f;
+    const float iconSize = 12.0f;
     const float gap = 8.0f;
     const float totalW = iconSize + gap + textW;
     const float startX = bounds.getCentreX() - totalW * 0.5f;
@@ -55,39 +54,39 @@ void TransportButton::paintButton(juce::Graphics& g,
     {
         case IconType::Record:
         {
-            g.fillEllipse(startX, cy - 5.0f, 10.0f, 10.0f);
-            break;
-        }
-        case IconType::Pause:
-        {
-            g.fillRoundedRectangle(startX + 1.0f, cy - 5.0f, 3.2f, 10.0f, 1.0f);
-            g.fillRoundedRectangle(startX + 6.5f, cy - 5.0f, 3.2f, 10.0f, 1.0f);
-            break;
-        }
-        case IconType::Resume:
-        {
-            juce::Path p;
-            p.addTriangle(startX + 1.5f, cy - 5.5f,
-                          startX + 1.5f, cy + 5.5f,
-                          startX + 10.5f, cy);
-            g.fillPath(p);
+            g.fillEllipse(startX + 1.0f, cy - 5.0f, 10.0f, 10.0f);
             break;
         }
         case IconType::Stop:
         {
-            g.fillRoundedRectangle(startX + 1.0f, cy - 4.5f, 9.0f, 9.0f, 1.5f);
+            g.fillRoundedRectangle(startX + 1.5f, cy - 4.5f, 9.0f, 9.0f, 1.5f);
+            break;
+        }
+        case IconType::Restart:
+        {
+            // Circular rewind/restart arrow
+            juce::Path arc;
+            arc.addCentredArc(startX + 6.0f, cy, 4.8f, 4.8f, 0.0f,
+                              0.4f, juce::MathConstants<float>::twoPi - 0.5f, true);
+            g.strokePath(arc, juce::PathStrokeType(1.8f, juce::PathStrokeType::curved,
+                                                   juce::PathStrokeType::rounded));
+            juce::Path head;
+            head.addTriangle(startX + 1.0f, cy - 4.5f,
+                             startX + 5.5f, cy - 5.5f,
+                             startX + 2.5f, cy - 1.0f);
+            g.fillPath(head);
             break;
         }
         case IconType::Export:
         {
             juce::Path arrow;
-            arrow.startNewSubPath(startX + 5.5f, cy - 5.0f);
-            arrow.lineTo(startX + 5.5f, cy + 2.5f);
+            arrow.startNewSubPath(startX + 6.0f, cy - 5.0f);
+            arrow.lineTo(startX + 6.0f, cy + 2.5f);
             g.strokePath(arrow, juce::PathStrokeType(1.8f));
             juce::Path head;
-            head.addTriangle(startX + 2.0f, cy, startX + 9.0f, cy, startX + 5.5f, cy + 4.5f);
+            head.addTriangle(startX + 2.5f, cy, startX + 9.5f, cy, startX + 6.0f, cy + 4.5f);
             g.fillPath(head);
-            g.fillRect(startX + 1.0f, cy + 5.5f, 9.0f, 1.8f);
+            g.fillRect(startX + 1.5f, cy + 5.5f, 9.0f, 1.8f);
             break;
         }
     }
@@ -99,9 +98,8 @@ void TransportButton::paintButton(juce::Graphics& g,
 
 RecordingControls::RecordingControls()
     : recordButton_("RECORD", TransportButton::IconType::Record, Theme::statusRed.darker(0.18f)),
-      pauseButton_("PAUSE", TransportButton::IconType::Pause, Theme::statusAmber.darker(0.28f)),
-      resumeButton_("RESUME", TransportButton::IconType::Resume, Theme::statusGreen.darker(0.22f)),
       stopButton_("STOP", TransportButton::IconType::Stop, Theme::bgElevated),
+      restartButton_("RESTART", TransportButton::IconType::Restart, Theme::statusAmber.darker(0.28f)),
       exportButton_("EXPORT WAV / MP3", TransportButton::IconType::Export, Theme::accentViolet)
 {
     recordButton_.setMouseCursor(juce::MouseCursor::PointingHandCursor);
@@ -109,20 +107,15 @@ RecordingControls::RecordingControls()
     recordButton_.onClick = [this]() { if (onRecord) onRecord(); };
     addAndMakeVisible(recordButton_);
 
-    pauseButton_.setMouseCursor(juce::MouseCursor::PointingHandCursor);
-    pauseButton_.setTooltip("Pause recording without inserting silence");
-    pauseButton_.onClick = [this]() { if (onPause) onPause(); };
-    addAndMakeVisible(pauseButton_);
-
-    resumeButton_.setMouseCursor(juce::MouseCursor::PointingHandCursor);
-    resumeButton_.setTooltip("Resume appending audio to the current recording");
-    resumeButton_.onClick = [this]() { if (onResume) onResume(); };
-    addAndMakeVisible(resumeButton_);
-
     stopButton_.setMouseCursor(juce::MouseCursor::PointingHandCursor);
-    stopButton_.setTooltip("Finalize and save the recording session");
+    stopButton_.setTooltip("Stop and finalize the current recording");
     stopButton_.onClick = [this]() { if (onStop) onStop(); };
     addAndMakeVisible(stopButton_);
+
+    restartButton_.setMouseCursor(juce::MouseCursor::PointingHandCursor);
+    restartButton_.setTooltip("Discard current take and restart recording from 00:00:00.0");
+    restartButton_.onClick = [this]() { if (onRestart) onRestart(); };
+    addAndMakeVisible(restartButton_);
 
     exportButton_.setMouseCursor(juce::MouseCursor::PointingHandCursor);
     exportButton_.setTooltip("Export your completed recording as WAV or MP3");
@@ -160,9 +153,8 @@ void RecordingControls::updateState(bool readyToRecord,
     const bool isActive = isRecording || isPaused;
 
     recordButton_.setEnabled(readyToRecord && !isActive);
-    pauseButton_.setEnabled(isRecording);
-    resumeButton_.setEnabled(readyToRecord && isPaused);
     stopButton_.setEnabled(isActive);
+    restartButton_.setEnabled(readyToRecord && (isActive || hasCompletedRecording));
     exportButton_.setEnabled(!isActive && hasCompletedRecording);
 
     if (errorText.isNotEmpty())
@@ -177,17 +169,12 @@ void RecordingControls::updateState(bool readyToRecord,
     }
     else if (isRecording)
     {
-        statusNote_ = "Recording digital stereo audio from keyboard... Paused intervals will not be added.";
+        statusNote_ = "Recording digital stereo audio... Click STOP to finish or RESTART to redo from 00:00.";
         statusNoteColour_ = Theme::statusRed;
-    }
-    else if (isPaused)
-    {
-        statusNote_ = "Recording paused. Click RESUME to continue appending audio, or STOP to finalize.";
-        statusNoteColour_ = Theme::statusAmber;
     }
     else if (hasCompletedRecording)
     {
-        statusNote_ = "Recording finalized and ready. Click EXPORT WAV / MP3 to save.";
+        statusNote_ = "Recording finalized. Click EXPORT WAV / MP3 to save, or RESTART to record a new take.";
         statusNoteColour_ = Theme::statusGreen;
     }
     else if (readyToRecord)
@@ -230,18 +217,14 @@ void RecordingControls::resized()
     area.removeFromBottom(10);
 
     const int gap = 10;
-    const int exportW = 196;
-    exportButton_.setBounds(area.removeFromRight(exportW));
-    area.removeFromRight(18);
-
     const int btnW = (area.getWidth() - gap * 3) / 4;
     recordButton_.setBounds(area.removeFromLeft(btnW));
     area.removeFromLeft(gap);
-    pauseButton_.setBounds(area.removeFromLeft(btnW));
-    area.removeFromLeft(gap);
-    resumeButton_.setBounds(area.removeFromLeft(btnW));
-    area.removeFromLeft(gap);
     stopButton_.setBounds(area.removeFromLeft(btnW));
+    area.removeFromLeft(gap);
+    restartButton_.setBounds(area.removeFromLeft(btnW));
+    area.removeFromLeft(gap);
+    exportButton_.setBounds(area.removeFromLeft(btnW));
 }
 
 } // namespace KeyStudio

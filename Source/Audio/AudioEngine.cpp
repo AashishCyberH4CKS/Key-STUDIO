@@ -72,6 +72,31 @@ bool AudioEngine::stopRecording()
     return recorder_.stopRecording();
 }
 
+bool AudioEngine::restartRecording()
+{
+    if (!deviceManager_.isReadyToRecord())
+    {
+        lastError_ = "Cannot restart recording: both USB MIDI and USB Audio must be connected and verified.";
+        Logger::getInstance().warning("AudioEngine", lastError_);
+        return false;
+    }
+
+    const double sr = activeSampleRate_.load(std::memory_order_acquire);
+    const auto sessionDir = settingsManager_.getSessionDirectory();
+
+    monitor_.resetClipIndicators();
+    if (!recorder_.restartRecording(sessionDir, sr))
+    {
+        lastError_ = recorder_.getLastError();
+        if (lastError_.isEmpty())
+            lastError_ = "Failed to restart recording session.";
+        return false;
+    }
+
+    lastError_.clear();
+    return true;
+}
+
 void AudioEngine::handleUnexpectedDisconnection(const juce::String& reason)
 {
     if (recorder_.isSessionOpen())

@@ -24,6 +24,7 @@ public:
     bool pauseRecording();
     bool resumeRecording();
     bool stopRecording();
+    bool restartRecording(const juce::File& sessionDirectory, double sampleRate);
     void resetToIdle();
 
     // Called from real-time audio thread (lock-free)

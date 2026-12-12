@@ -39,20 +39,15 @@ MainComponent::MainComponent()
         refreshUIState();
     };
 
-    controls_.onPause = [this]() {
-        audioEngine_.pauseRecording();
-        refreshUIState();
-    };
-
-    controls_.onResume = [this]() {
-        transientError_.clear();
-        if (!audioEngine_.resumeRecording())
-            transientError_ = audioEngine_.getLastError();
-        refreshUIState();
-    };
-
     controls_.onStop = [this]() {
         audioEngine_.stopRecording();
+        refreshUIState();
+    };
+
+    controls_.onRestart = [this]() {
+        transientError_.clear();
+        if (!audioEngine_.restartRecording())
+            transientError_ = audioEngine_.getLastError();
         refreshUIState();
     };
 

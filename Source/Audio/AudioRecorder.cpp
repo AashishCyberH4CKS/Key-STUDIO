@@ -70,6 +70,21 @@ bool AudioRecorder::stopRecording()
     return true;
 }
 
+bool AudioRecorder::restartRecording(const juce::File& sessionDirectory, double sampleRate)
+{
+    if (isSessionOpen())
+        stopRecording();
+
+    if (sessionFile_.existsAsFile())
+        sessionFile_.deleteFile();
+
+    removeRecoveryMarker();
+    state_.store(RecordingState::Idle, std::memory_order_release);
+
+    Logger::getInstance().info("AudioRecorder", "Discarded previous take; restarting recording from 00:00.");
+    return startRecording(sessionDirectory, sampleRate);
+}
+
 void AudioRecorder::resetToIdle()
 {
     if (isSessionOpen())

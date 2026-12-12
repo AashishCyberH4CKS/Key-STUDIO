@@ -23,6 +23,7 @@ public:
     bool pauseRecording();
     bool resumeRecording();
     bool stopRecording();
+    bool restartRecording();
     void handleUnexpectedDisconnection(const juce::String& reason);
 
     RecordingState getRecordingState() const { return recorder_.getState(); }

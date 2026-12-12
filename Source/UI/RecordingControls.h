@@ -10,7 +10,7 @@ namespace KeyStudio
 class TransportButton : public juce::Button
 {
 public:
-    enum class IconType { Record, Pause, Resume, Stop, Export };
+    enum class IconType { Record, Stop, Restart, Export };
 
     TransportButton(const juce::String& label, IconType icon, juce::Colour accentColour);
 
@@ -41,16 +41,14 @@ public:
     juce::String getRecordingName() const;
 
     std::function<void()> onRecord;
-    std::function<void()> onPause;
-    std::function<void()> onResume;
     std::function<void()> onStop;
+    std::function<void()> onRestart;
     std::function<void()> onExport;
 
 private:
     TransportButton recordButton_;
-    TransportButton pauseButton_;
-    TransportButton resumeButton_;
     TransportButton stopButton_;
+    TransportButton restartButton_;
     TransportButton exportButton_;
 
     juce::Label nameLabel_ { {}, "Recording Name:" };
