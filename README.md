@@ -7,6 +7,8 @@
 ![Framework](https://img.shields.io/badge/JUCE-7.0.12-4CAF50?style=flat-square)
 ![Encoder](https://img.shields.io/badge/MP3-LAME%203.100-7B68EE?style=flat-square)
 ![Build](https://img.shields.io/badge/Build-CMake%20%2B%20MSVC-informational?style=flat-square)
+<img width="1593" height="843" alt="image" src="https://github.com/user-attachments/assets/8c548fae-9ffe-42b6-a661-3f738b36504f" />
+
 
 **KeyStudio** is a dedicated, lightweight Windows desktop application built with **Modern C++17**, **JUCE**, and **LAME** to record the **actual digital stereo audio** produced by an external electronic keyboard (designed and tested for the **Yamaha PSR-I500** over `USB TO HOST`).
 
